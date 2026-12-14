@@ -1,48 +1,64 @@
 import itertools
-numbers = list(range(1000, 9001, 1000))
-couples = list(itertools.permutations(numbers, 2))
-N = [n[0]  for n in couples]
-M = [m[1] for m in couples]
-methods = ['pear_ebi', 'tree_space', 'tree_dist']
+N = list(range(1000, 15001, 2000))
+M = list(range(1000, 15001, 2000))
+i = range(1, 11)
 
 rule all:
-	input:
-		expand("trees/random_{N}_trees_{M}_tips.txt", N=N, M=M),
-		expand("random_{N}_trees_{M}_tips_{method}.out", N=N, M=M, method=methods)
+    input:
+        expand("trees/random_{N}_trees_{M}_tips_rep_{i}.txt", N=N, M=M, i=i),
+        expand("output_PEAR/random_{N}_trees_{M}_tips_rep_{i}_pear_ebi.out", N=N, M=M, i=i),
+        expand("output_TreeSpace/random_{N}_trees_{M}_tips_rep_{i}_tree_space.out", N=N, M=M, i=i),
+        expand("output_TreeDist/random_{N}_trees_{M}_tips_rep_{i}_tree_dist.out", N=N, M=M, i=i),
+        expand("output_RWTY/random_{N}_trees_{M}_tips_rep_{i}_rwty.out", N=N, M=M, i=i)
 
 rule random_tree:
 	resources:
-		mem_mb=100000,
-		disk_mb=100000
-	output: "trees/random_{N}_trees_{M}_tips.txt"
+		mem_mb=lambda wildcards: max(2000,int(int(wildcards.N) * int(wildcards.M) * 0.00012)),
+		runtime=300
+	output: "trees/random_{N}_trees_{M}_tips_rep_{i}.txt"
+	log: "logs/random_tree_{N}_{M}_{i}.log"
 	shell:
-		"module load r-4.0.3-gcc-9.3.0-4l6eluj && "
-		"Rscript gen_tree.R {wildcards.N} {wildcards.M}"
+		"conda run -n pear_benchmark Rscript RandomTreeGenerator.R {wildcards.N} {wildcards.M} {wildcards.i}"
 
 rule PEAR:
 	resources:
-		mem_mb=50000,
-		disk_mb=50000
-	input: "trees/random_{N}_trees_{M}_tips.txt"
-	output: "random_{N}_trees_{M}_tips_pear_ebi.out"
-	shell: "python PE.py {input} > {output}"
+		mem_mb=64000,
+		runtime=300
+	input: "trees/random_{N}_trees_{M}_tips_rep_{i}.txt"
+	output: "output_PEAR/random_{N}_trees_{M}_tips_rep_{i}_pear_ebi.out"
+	log: "logs/pear_{N}_{M}_{i}.log"
+	benchmark: "benchmarks/pear_{N}_{M}_{i}.benchmark.txt",
+	shell: "cd output_PEAR && conda run -n pear_benchmark python ../Pear.py ../{input} > ../{output}"
 
 rule TreeDist:
 	resources:
-		mem_mb=50000,
-		disk_mb=50000
-	input: "trees/random_{N}_trees_{M}_tips.txt"
-	output: "random_{N}_trees_{M}_tips_tree_dist.out"
+		mem_mb=64000,
+		runtime=300
+	input: "trees/random_{N}_trees_{M}_tips_rep_{i}.txt"
+	output: "output_TreeDist/random_{N}_trees_{M}_tips_rep_{i}_tree_dist.out"
+	log: "logs/tree_dist_{N}_{M}_{i}.log"
+	benchmark: "benchmarks/tree_dist_{N}_{M}_{i}.benchmark.txt",
 	shell:
-		"module load r-4.1.1-gcc-9.3.0-jkdw35f && "
-		"Rscript TreeDist.R {input} {wildcards.N} > {output}"
+		"conda run -n pear_benchmark Rscript TreeDist.R {input} {wildcards.N} > {output}"
 
 rule TreeSpace:
 	resources:
-		mem_mb=50000,
-		disk_mb=50000
-	input: "trees/random_{N}_trees_{M}_tips.txt"
-	output: "random_{N}_trees_{M}_tips_tree_space.out"
+		mem_mb=64000,
+		runtime=300
+	input: "trees/random_{N}_trees_{M}_tips_rep_{i}.txt"
+	output: "output_TreeSpace/random_{N}_trees_{M}_tips_rep_{i}_tree_space.out"
+	log: "logs/tree_space_{N}_{M}_{i}.log"
+	benchmark: "benchmarks/tree_space_{N}_{M}_{i}.benchmark.txt",
 	shell:
-		"module load r-4.1.1-gcc-9.3.0-jkdw35f && "
-		"Rscript TreeSpace.R {input} {wildcards.N} > {output}"
+		"conda run -n pear_benchmark Rscript TreeSpace.R {input} {wildcards.N} > {output}"
+
+rule RWTY:
+	resources:
+		mem_mb=64000,
+		runtime=300
+	input: "trees/random_{N}_trees_{M}_tips_rep_{i}.txt"
+	output: "output_RWTY/random_{N}_trees_{M}_tips_rep_{i}_rwty.out"
+	log: "logs/rwty_{N}_{M}_{i}.log"
+	benchmark: "benchmarks/rwty_{N}_{M}_{i}.benchmark.txt",
+	shell:
+		"conda run -n pear_benchmark Rscript RWTY.R {input} > {output}"

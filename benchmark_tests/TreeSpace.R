@@ -1,19 +1,22 @@
 library(treespace)
-library(adegenet)
-library(adegraphics)
-library(rgl)
 library(ape)
-library(castor)
 library(dplyr)
 library(ggplot2)
-library(formattable)
-library(lubridate)
-library(ggnewscale)
-library(ggpubr)
+
 
 args = commandArgs(trailingOnly=TRUE)
 print(args[1])
-st1<-read.tree(args[1])
+#st1<-read.tree(args[1])
+
+# Read and parse each Newick tree individually
+tree_lines <- readLines(args[1])
+st1 <- lapply(tree_lines, function(x) read.tree(text = x))
+class(st1) <- "multiPhylo"
+
+# Free memory occupied by the raw Newick strings
+rm(tree_lines)
+gc()
+
 res_seeds<-treespace(st1,"RF",nf=2)
 df<-data.frame(A1=res_seeds$pco$li$A1,A2=res_seeds$pco$li$A2)
 df["type"]<-replicate(args[2],"st1")

@@ -1,0 +1,31 @@
+name: pear_benchmark
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - python=3.10
+  - r-base
+  - r-devtools
+  - r-remotes
+  - r-igraph
+  - r-phangorn
+  - r-adegenet
+  - r-adegraphics
+  - r-data.table
+  - r-leaflet
+  - r-plotly
+  - r-png
+  - r-raster
+  - r-sf
+  - r-rcppparallel
+  - mdurl
+  - pandas
+  - pygments
+  - six
+  - toml
+  - traitlets
+  - typing_extensions
+  - rich
+  - pyparsing
+  - wcwidth
+  - scikit-bio
