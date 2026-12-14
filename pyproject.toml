@@ -79,6 +79,7 @@ dependencies = [
   # above, so tqdm has to stay here even though nothing in pear_ebi imports it --
   # dropping it makes `import pear_ebi.tree_set` fail with ModuleNotFoundError.
   "tqdm>=4.60",
+  "scikit-bio>=0.7.3",
 ]
 
 [project.optional-dependencies]
