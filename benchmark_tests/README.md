@@ -29,7 +29,7 @@ These instructions assume that Conda is installed and that the PEAR repository h
 ### Create the benchmarking environment
 
 ```bash
-conda env create -n pear_benchmark -f benchmarking/environment.yml
+conda env create -n pear_benchmark -f benchmark_tests/environment.yml
 conda activate pear_benchmark
 ```
 
@@ -39,7 +39,7 @@ Install PEAR from the repository and install the R packages required for benchma
 
 ```bash
 python -m pip install .
-Rscript benchmarking/install_R_packages.R
+Rscript benchmark_tests/install_R_packages.R
 ```
 
 ### Create the Snakemake environment
@@ -64,7 +64,7 @@ The benchmarking workflow is defined in the `Snakefile`. All commands below shou
 From the repository root, enter the benchmarking directory and perform a dry run:
 
 ```bash
-cd benchmarking
+cd benchmark_tests
 snakemake --dry-run
 ```
 
